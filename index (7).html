@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Hamyon</title>
+<style>
+:root{--bg:#eef0f7;--card:#fff;--tx:#161a2e;--mu:#66708a;--ac:#4338ca;--on:#fff;--in:#0d9488;--out:#e11d48;--ln:#d9dded}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c30;--tx:#e8eaf6;--mu:#8e97b8;--ac:#a5b4fc;--on:#161a2e;--in:#2dd4bf;--out:#fb7185;--ln:#262b47}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font:600 22px Georgia,'Iowan Old Style',serif;display:flex;justify-content:space-between;align-items:baseline}
+small,.mu{color:var(--mu);font-size:13px;font-weight:400}
+.hero{padding:22px 2px 6px}
+.hero b{display:block;font:600 42px/1.1 Georgia,'Iowan Old Style',serif;letter-spacing:-1px}
+.hero div{display:flex;gap:22px;margin-top:10px;color:var(--mu);font-size:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin:14px 0}
+input,button{font:inherit;color:inherit}
+input{width:100%;padding:12px;margin-top:8px;border:1px solid var(--ln);border-radius:10px;background:var(--bg)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:10px;border:1px solid var(--ln);border-radius:999px;background:none}
+.seg .on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:999px;background:var(--ac);color:var(--on);font-weight:600}
+.btn.o{background:none;color:var(--ac);border:1px solid var(--ac)}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
+.it>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.it small{display:block}
+.it input{width:22px;height:22px;margin:0;padding:0}
+.x{background:none;border:0;color:var(--mu);font-size:22px;padding:2px 8px}
+.in{color:var(--in)}.out{color:var(--out)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:15px;background:none;border:0;color:var(--mu);font-weight:600}
+nav .on{color:var(--ac)}
+#lock{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.dots{display:flex;gap:14px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ac)}
+.dots .f{background:var(--ac)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:50%;border:1px solid var(--ln);background:var(--card);font-size:24px}
+.shake{animation:s .3s}
+@keyframes s{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+</style>
+</head>
+<body>
+<div id="lock"><h1>Hamyon</h1><div class="dots" id="dots"></div><p class="mu" id="msg"></p><div class="pad" id="pad"></div></div>
+<main id="app" hidden></main>
+<nav id="nav" hidden><button id="tb" onclick="go('b')">Balans</button><button id="tp" onclick="go('p')">Reja</button></nav>
+<script>
+const API='SHU_YERGA_APPS_SCRIPT_URL_NI_QOYING';
+let pin='',D={tx:[],plan:[]},tab='b',kv='chiqim',T=[],hid=0;
+const $=i=>document.getElementById(i),
+esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+fm=x=>Number(x).toLocaleString('ru-RU'),
+today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),
+wk=s=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString('sv')};
+
+async function call(o){
+  if(!API.startsWith('https'))throw Error('index.html ichida API manzilini kiriting');
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin,...o})}),j=await r.json();
+  if(j.err)throw Error(j.err);return j}
+const bg=o=>call(o).catch(e=>{alert('Saqlanmadi: '+e.message);refresh().catch(()=>{})});
+async function refresh(){D=await call({a:'all'});render();sched()}
+
+/* PIN */
+function pad(){$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<i></i>':`<button onclick="key('${k}')">${k}</button>`).join('');dots()}
+function dots(){$('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pin.length?'f':''}"></i>`).join('')}
+async function key(k){
+  if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
+  dots();if(pin.length<4)return;
+  $('msg').textContent='…';
+  try{await refresh();$('lock').hidden=true;$('app').hidden=$('nav').hidden=false;$('msg').textContent=''}
+  catch(e){pin='';dots();$('msg').textContent=e.name==='TypeError'?'Internet yoki API manzili xato':e.message;
+    $('dots').classList.add('shake');setTimeout(()=>$('dots').classList.remove('shake'),300)}
+}
+function lock(){pin='';D={tx:[],plan:[]};$('app').innerHTML='';$('app').hidden=$('nav').hidden=true;$('lock').hidden=false;dots()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(pin&&Date.now()-hid>6e4)lock()});
+
+/* Ekranlar */
+function go(t){tab=t;kv=t==='b'?'chiqim':'0';render()}
+function K(v){kv=v;document.querySelectorAll('#k button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function render(){$('tb').className=tab==='b'?'on':'';$('tp').className=tab==='p'?'on':'';$('app').innerHTML=tab==='b'?bal():plan()}
+
+function bal(){
+  const t=today(),w=wk(t),tx=D.tx.map(r=>({...r,s:Number(r.summa)*(r.tur==='kirim'?1:-1)})),
+  sum=f=>tx.filter(f).reduce((a,r)=>a+r.s,0),
+  ls=[...tx].sort((a,b)=>b.sana.localeCompare(a.sana)||b.id-a.id).slice(0,40);
+  return `<div class="hero"><span class="mu">Balans, ${t}</span><b>${fm(sum(()=>1))} so’m</b>
+<div><span>Bugun: −${fm(Math.abs(sum(r=>r.sana===t&&r.s<0)))}</span><span>Hafta: −${fm(Math.abs(sum(r=>r.s<0&&wk(r.sana)===w)))}</span></div></div>
+<div class="card"><div class="seg" id="k"><button data-v="kirim" class="${kv==='kirim'?'on':''}" onclick="K('kirim')">+ Kirim</button><button data-v="chiqim" class="${kv==='chiqim'?'on':''}" onclick="K('chiqim')">− Chiqim</button></div>
+<input id="s" inputmode="numeric" placeholder="Summa">
+<input id="n" placeholder="Izoh (masalan: non, taksi)">
+<input id="d" type="date" value="${t}">
+<button class="btn" onclick="addTx()">Qo’shish</button></div>
+<div class="card">${ls.map(r=>`<div class="it"><span>${esc(r.izoh||(r.s>0?'Kirim':'Chiqim'))}<small>${r.sana}</small></span><b class="${r.s>0?'in':'out'}">${r.s>0?'+':'−'}${fm(Math.abs(r.s))}</b><button class="x" onclick="del('tx','${r.id}')">×</button></div>`).join('')||'<small>Hali yozuv yo’q</small>'}</div>`}
+
+function plan(){
+  const t=today(),w=wk(t),P=D.plan,
+  day=P.filter(r=>!r.hafta&&r.sana===t).sort((a,b)=>a.vaqt.localeCompare(b.vaqt)),
+  week=P.filter(r=>r.hafta&&wk(r.sana)===w),
+  row=r=>`<div class="it"><input type="checkbox" ${r.bajarildi?'checked':''} onchange="done('${r.id}',this.checked)"><span style="${r.bajarildi?'text-decoration:line-through;opacity:.5':''}">${esc(r.matn)}<small>${r.vaqt||(r.hafta?r.sana:'')}</small></span><button class="x" onclick="del('plan','${r.id}')">×</button></div>`;
+  return `<h1>Reja <small>${t}</small></h1>
+<div class="card"><b>Bugun</b>${day.map(row).join('')||'<small> — reja yo’q</small>'}</div>
+<div class="card"><b>Bu hafta</b>${week.map(row).join('')||'<small> — reja yo’q</small>'}</div>
+<div class="card"><div class="seg" id="k"><button data-v="0" class="${kv==='0'?'on':''}" onclick="K('0')">Kunlik</button><button data-v="1" class="${kv==='1'?'on':''}" onclick="K('1')">Haftalik</button></div>
+<input id="m" placeholder="Reja matni">
+<small>Vaqt (ixtiyoriy, bildirishnoma uchun)</small><input id="v" type="time" style="margin-top:2px">
+<input id="d" type="date" value="${t}">
+<button class="btn" onclick="addPlan()">Qo’shish</button>
+<button class="btn o" onclick="askN()">Bildirishnomani yoqish</button></div>`}
+
+/* Amallar */
+function addTx(){
+  const s=+$('s').value.replace(/\s/g,'');if(!(s>0))return $('s').focus();
+  const r={id:Date.now()+'',sana:$('d').value||today(),tur:kv,summa:String(s),izoh:$('n').value.trim()};
+  D.tx.push(r);render();sched();bg({a:'add',s:'tx',row:r})}
+function addPlan(){
+  const m=$('m').value.trim();if(!m)return $('m').focus();
+  const r={id:Date.now()+'',sana:$('d').value||today(),vaqt:kv==='1'?'':$('v').value,matn:m,hafta:kv==='1'?'1':'',bajarildi:''};
+  D.plan.push(r);render();sched();bg({a:'add',s:'plan',row:r})}
+function done(id,v){D.plan.find(x=>x.id===id).bajarildi=v?'1':'';render();sched();bg({a:'done',s:'plan',id,v})}
+function del(s,id){if(!confirm('O’chirilsinmi?'))return;D[s]=D[s].filter(x=>x.id!==id);render();sched();bg({a:'del',s,id})}
+
+/* Bildirishnomalar */
+const ntf=(t,b)=>navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png'})).catch(()=>{});
+async function askN(){
+  if(!('Notification' in window))return alert('Brauzer bildirishnomani qo’llamaydi');
+  if(await Notification.requestPermission()==='granted'){ntf('Hamyon','Bildirishnoma yoqildi');sched()}else alert('Ruxsat berilmadi')}
+function sched(){
+  T.forEach(clearTimeout);T=[];
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const t=today(),at=h=>new Date(t+'T'+h).getTime()-Date.now();
+  D.plan.filter(r=>!r.hafta&&r.sana===t&&r.vaqt&&!r.bajarildi&&at(r.vaqt)>0).forEach(r=>T.push(setTimeout(()=>ntf(r.vaqt,r.matn),at(r.vaqt))));
+  if(!D.tx.some(r=>r.sana===t)&&at('21:00')>0)T.push(setTimeout(()=>ntf('Hamyon','Bugungi harajatlarni yozdingizmi?'),at('21:00')))}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+pad();
+</script>
+</body>
+</html>

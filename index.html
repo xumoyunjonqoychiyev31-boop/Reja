@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Hamyon</title>
 <style>
-:root{--bg:#0a0c10;--bgi:radial-gradient(110% 55% at 50% -8%,#18253a,transparent 62%);--s1:#12151b;--s2:#1a1f28;--ln:#272d38;--fg:#f2f5f8;--mu:#9aa4b2;--ac:#1c69d4;--lk:#6ab0ff;--rd:#ff5a5f;--nv:rgba(10,12,16,.86);--ms:linear-gradient(90deg,#81c4ff 0 33.4%,#0653b6 0 66.7%,#e40001 0);color-scheme:dark;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+:root{--on:#fff;--bg:#0a0c10;--bgi:radial-gradient(110% 55% at 50% -8%,#18253a,transparent 62%);--s1:#12151b;--s2:#1a1f28;--ln:#272d38;--fg:#f2f5f8;--mu:#9aa4b2;--ac:#1c69d4;--lk:#6ab0ff;--rd:#ff5a5f;--nv:rgba(10,12,16,.86);--ms:linear-gradient(90deg,#81c4ff 0 33.4%,#0653b6 0 66.7%,#e40001 0);color-scheme:dark;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
 :root[data-t=l]{--bg:#f2f4f7;--bgi:none;--s1:#fff;--s2:#eceff3;--ln:#d5dae2;--fg:#0b0d11;--mu:#566170;--lk:#0f57b8;--rd:#c8102e;--nv:rgba(242,244,247,.86);color-scheme:light}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -56,7 +56,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;padding-bottom:env(safe-
 nav button{flex:1;padding:18px 0;background:none;border:0;color:var(--mu);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;transition:color .3s}
 nav .on{color:var(--fg)}
 .ind{position:absolute;top:-1px;left:0;width:50%;height:3px;background:var(--ms);transition:transform .45s cubic-bezier(.7,0,.2,1)}
-nav[data-t=p] .ind{transform:translateX(100%)}
+nav[data-t=h] .ind{transform:translateX(100%)}
 #lock{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:var(--bg) var(--bgi) no-repeat;transition:transform .6s cubic-bezier(.7,0,.2,1),background-color .4s}
 #lock.out{transform:translateY(-100%);pointer-events:none}
 #lock>*{animation:up .6s both}
@@ -89,16 +89,32 @@ nav[data-t=p] .ind{transform:translateX(100%)}
 @keyframes pop{from{transform:scale(.3)}60%{transform:scale(1.35)}}
 @keyframes s{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 @media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:40px;padding:8px 12px;border:1px solid var(--ln);background:var(--s2);color:var(--mu);font-size:13px;font-weight:600;transition:background-color .2s,color .2s,transform .15s}
+.chips .on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.chips button:active{transform:scale(.94)}
+.nope{animation:s .3s}
+.sm{display:flex;gap:28px;margin-top:16px;font-size:13px;color:var(--mu)}
+.sm b{display:block;margin-top:2px;font-size:22px;font-weight:300;font-variant-numeric:tabular-nums}
+.top{margin:8px 0 6px;font-size:14px}
+.cr{margin-top:14px}
+.cr>div:first-child{display:flex;gap:10px;align-items:baseline}
+.cr span{flex:1}
+.cr b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.cr small{min-width:38px;text-align:right}
+.bar{height:6px;margin-top:6px;background:var(--s2)}
+.bar i{display:block;height:100%;background:var(--ac);transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
 </style>
 </head>
 <body>
 <button id="th" class="th" aria-label="Qora yoki oq rejim" onclick="theme()"></button>
 <div id="lock"><h1>Hamyon</h1><div class="dots" id="dots"></div><p class="mu" id="msg"></p><div class="pad" id="pad"></div></div>
 <main id="app" hidden></main>
-<nav id="nav" hidden><i class="ind"></i><button id="tb" onclick="go('b')">Balans</button><button id="tp" onclick="go('p')">Reja</button></nav>
+<nav id="nav" hidden><i class="ind"></i><button id="tb" onclick="go('b')">Balans</button><button id="tr" onclick="go('h')">Hisobot</button></nav>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzFZBwf9kSb5zhtAmCGmWp3rnUW5lgrzK_6cieCpIg0GxC90eX_FgN2nrwCXRw2oYRT/exec';
-let pin='',D={tx:[],plan:[]},tab='b',kv='chiqim',T=[],hid=0,shown=0,fresh=1;
+const CAT={chiqim:['Oziq-ovqat','Transport','Kommunal','Aloqa','Kiyim','Salomatlik','Ta’lim','Ko’ngilochar','Boshqa'],kirim:['Maosh','Biznes','Sovg’a','Boshqa']};
+let pin='',D={tx:[]},tab='b',kv='chiqim',cat='',per='m',T=[],hid=0,shown=0,fresh=1;
 const $=i=>document.getElementById(i),
 esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 fm=x=>Number(x).toLocaleString('ru-RU'),
@@ -123,13 +139,16 @@ async function key(k){
   catch(e){pin='';dots();$('msg').textContent=e.name==='TypeError'?'Internet yoki API manzili xato':e.message;
     $('dots').classList.add('shake');setTimeout(()=>$('dots').classList.remove('shake'),300)}
 }
-function lock(){pin='';D={tx:[],plan:[]};$('app').innerHTML='';$('app').hidden=$('nav').hidden=true;$('lock').hidden=false;dots()}
+function lock(){pin='';D={tx:[]};$('app').innerHTML='';$('app').hidden=$('nav').hidden=true;$('lock').hidden=false;dots()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(pin&&Date.now()-hid>6e4)lock()});
 
 /* Ekranlar */
-function go(t){tab=t;kv=t==='b'?'chiqim':'0';fresh=1;render()}
-function K(v){kv=v;document.querySelectorAll('#k button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
-function render(){$('tb').className=tab==='b'?'on':'';$('tp').className=tab==='p'?'on':'';$('nav').dataset.t=tab;$('app').className=fresh?'fx':'';fresh=0;$('app').innerHTML=tab==='b'?bal():plan();if(tab==='b')count()}
+const chips=()=>CAT[kv].map(c=>`<button type="button" data-c="${c}" class="${c===cat?'on':''}" onclick="C(this.dataset.c)">${c}</button>`).join('');
+function go(t){tab=t;kv='chiqim';cat='';fresh=1;render()}
+function K(v){kv=v;cat='';document.querySelectorAll('#k button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('cc').innerHTML=chips()}
+function C(c){cat=c;document.querySelectorAll('#cc button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+function P(v){per=v;render()}
+function render(){$('tb').className=tab==='b'?'on':'';$('tr').className=tab==='h'?'on':'';$('nav').dataset.t=tab;$('app').className=fresh?'fx':'';fresh=0;$('app').innerHTML=tab==='b'?bal():rep();if(tab==='b')count()}
 
 function bal(){
   const t=today(),w=wk(t),tx=D.tx.map(r=>({...r,s:Number(r.summa)*(r.tur==='kirim'?1:-1)})),
@@ -138,49 +157,45 @@ function bal(){
   return `<div class="hero"><span class="mu">Balans, ${t}</span><b id="bn" data-v="${sum(()=>1)}">${fm(shown)}</b>
 <div><span>Bugun: −${fm(Math.abs(sum(r=>r.sana===t&&r.s<0)))}</span><span>Hafta: −${fm(Math.abs(sum(r=>r.s<0&&wk(r.sana)===w)))}</span></div></div>
 <div class="card"><div class="seg" id="k"><button data-v="kirim" class="${kv==='kirim'?'on':''}" onclick="K('kirim')">+ Kirim</button><button data-v="chiqim" class="${kv==='chiqim'?'on':''}" onclick="K('chiqim')">− Chiqim</button></div>
+<div class="chips" id="cc">${chips()}</div>
 <input id="s" inputmode="numeric" placeholder="Summa">
 <input id="n" placeholder="Izoh (masalan: non, taksi)">
 <input id="d" type="date" value="${t}">
 <button class="btn" onclick="addTx()">Qo’shish</button></div>
-<div class="card">${ls.map(r=>`<div class="it"><span>${esc(r.izoh||(r.s>0?'Kirim':'Chiqim'))}<small>${r.sana}</small></span><b class="${r.s>0?'in':'out'}">${r.s>0?'+':'−'}${fm(Math.abs(r.s))}</b><button class="x" onclick="del('tx','${r.id}')">×</button></div>`).join('')||'<small>Hali yozuv yo’q</small>'}</div>`}
+<div class="card">${ls.map(r=>`<div class="it"><span>${esc(r.izoh||r.kategoriya||'Boshqa')}<small>${esc(r.kategoriya||'Boshqa')}, ${r.sana}</small></span><b class="${r.s>0?'in':'out'}">${r.s>0?'+':'−'}${fm(Math.abs(r.s))}</b><button class="x" onclick="del('${r.id}')">×</button></div>`).join('')||'<small>Hali yozuv yo’q</small>'}</div>
+<button class="btn o" onclick="askN()">Kunlik eslatmani yoqish</button>`}
 
-function plan(){
-  const t=today(),w=wk(t),P=D.plan,
-  day=P.filter(r=>!r.hafta&&r.sana===t).sort((a,b)=>a.vaqt.localeCompare(b.vaqt)),
-  week=P.filter(r=>r.hafta&&wk(r.sana)===w),
-  row=r=>`<div class="it"><input type="checkbox" ${r.bajarildi?'checked':''} onchange="done('${r.id}',this.checked)"><span>${esc(r.matn)}<small>${r.vaqt||(r.hafta?r.sana:'')}</small></span><button class="x" onclick="del('plan','${r.id}')">×</button></div>`;
-  return `<h1>Reja <small>${t}</small></h1>
-<div class="card"><b>Bugun</b>${day.map(row).join('')||'<small> — reja yo’q</small>'}</div>
-<div class="card"><b>Bu hafta</b>${week.map(row).join('')||'<small> — reja yo’q</small>'}</div>
-<div class="card"><div class="seg" id="k"><button data-v="0" class="${kv==='0'?'on':''}" onclick="K('0')">Kunlik</button><button data-v="1" class="${kv==='1'?'on':''}" onclick="K('1')">Haftalik</button></div>
-<input id="m" placeholder="Reja matni">
-<small>Vaqt (ixtiyoriy, bildirishnoma uchun)</small><input id="v" type="time" style="margin-top:2px">
-<input id="d" type="date" value="${t}">
-<button class="btn" onclick="addPlan()">Qo’shish</button>
-<button class="btn o" onclick="askN()">Bildirishnomani yoqish</button></div>`}
+function rep(){
+  const t=today(),w=wk(t),ok=s=>per==='a'||(per==='d'?s===t:per==='w'?wk(s)===w:s.slice(0,7)===t.slice(0,7)),
+  L=D.tx.filter(r=>ok(r.sana)),
+  grp=tur=>{const m={};L.filter(r=>r.tur===tur).forEach(r=>{const k=r.kategoriya||'Boshqa';m[k]=(m[k]||0)+Number(r.summa)});
+    const a=Object.entries(m).sort((x,y)=>y[1]-x[1]);return{a,tot:a.reduce((z,e)=>z+e[1],0)}},
+  ex=grp('chiqim'),inc=grp('kirim'),
+  rows=g=>g.a.map(([k,v])=>`<div class="cr"><div><span>${esc(k)}</span><b>${fm(v)}</b><small>${Math.round(v/g.tot*100)}%</small></div><div class="bar"><i style="width:${(v/g.a[0][1]*100).toFixed(1)}%"></i></div></div>`).join('')||'<small>Ma’lumot yo’q</small>',
+  PL=[['d','Bugun'],['w','Hafta'],['m','Oy'],['a','Hammasi']];
+  return `<h1>Hisobot</h1>
+<div class="card"><div class="seg">${PL.map(([v,n])=>`<button type="button" class="${per===v?'on':''}" onclick="P('${v}')">${n}</button>`).join('')}</div>
+<div class="sm"><span>Chiqim<b class="out">${fm(ex.tot)}</b></span><span>Kirim<b class="in">${fm(inc.tot)}</b></span></div></div>
+<div class="card"><b>Pul qayerga ketdi</b>${ex.a.length?`<p class="top">Eng ko’p: ${esc(ex.a[0][0])}, ${Math.round(ex.a[0][1]/ex.tot*100)}%</p>`:''}${rows(ex)}</div>
+<div class="card"><b>Kirim manbalari</b>${rows(inc)}</div>`}
 
 /* Amallar */
 function addTx(){
   const s=+$('s').value.replace(/\s/g,'');if(!(s>0))return $('s').focus();
-  const r={id:Date.now()+'',sana:$('d').value||today(),tur:kv,summa:String(s),izoh:$('n').value.trim()};
+  if(!cat){const c=$('cc');c.classList.remove('nope');void c.offsetWidth;c.classList.add('nope');return}
+  const r={id:Date.now()+'',sana:$('d').value||today(),tur:kv,summa:String(s),izoh:$('n').value.trim(),kategoriya:cat};
   D.tx.push(r);render();sched();bg({a:'add',s:'tx',row:r})}
-function addPlan(){
-  const m=$('m').value.trim();if(!m)return $('m').focus();
-  const r={id:Date.now()+'',sana:$('d').value||today(),vaqt:kv==='1'?'':$('v').value,matn:m,hafta:kv==='1'?'1':'',bajarildi:''};
-  D.plan.push(r);render();sched();bg({a:'add',s:'plan',row:r})}
-function done(id,v){D.plan.find(x=>x.id===id).bajarildi=v?'1':'';sched();bg({a:'done',s:'plan',id,v})}
-function del(s,id){if(!confirm('O’chirilsinmi?'))return;D[s]=D[s].filter(x=>x.id!==id);render();sched();bg({a:'del',s,id})}
+function del(id){if(!confirm('O’chirilsinmi?'))return;D.tx=D.tx.filter(x=>x.id!==id);render();sched();bg({a:'del',s:'tx',id})}
 
-/* Bildirishnomalar */
+/* Eslatma */
 const ntf=(t,b)=>navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png'})).catch(()=>{});
 async function askN(){
   if(!('Notification' in window))return alert('Brauzer bildirishnomani qo’llamaydi');
-  if(await Notification.requestPermission()==='granted'){ntf('Hamyon','Bildirishnoma yoqildi');sched()}else alert('Ruxsat berilmadi')}
+  if(await Notification.requestPermission()==='granted'){ntf('Hamyon','Eslatma yoqildi: har kuni 21:00 da');sched()}else alert('Ruxsat berilmadi')}
 function sched(){
   T.forEach(clearTimeout);T=[];
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   const t=today(),at=h=>new Date(t+'T'+h).getTime()-Date.now();
-  D.plan.filter(r=>!r.hafta&&r.sana===t&&r.vaqt&&!r.bajarildi&&at(r.vaqt)>0).forEach(r=>T.push(setTimeout(()=>ntf(r.vaqt,r.matn),at(r.vaqt))));
   if(!D.tx.some(r=>r.sana===t)&&at('21:00')>0)T.push(setTimeout(()=>ntf('Hamyon','Bugungi harajatlarni yozdingizmi?'),at('21:00')))}
 
 function count(){const e=$('bn');if(!e)return;const to=+e.dataset.v,from=shown,t0=performance.now();
@@ -190,8 +205,10 @@ function theme(){const d=document.documentElement,k=d.dataset.t||'d';d.dataset.t
   $('th').classList.toggle('r');document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=d.dataset.t==='d'?'#0a0c10':'#f2f4f7');
   try{localStorage.t=d.dataset.t}catch(e){}}
 try{if(localStorage.t)document.documentElement.dataset.t=localStorage.t}catch(e){}
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 pad();
+
 </script>
 </body>
 </html>
